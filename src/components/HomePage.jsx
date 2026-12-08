@@ -5,7 +5,6 @@ import SiteHeader from './SiteHeader'
 import SiteFooter from './SiteFooter'
 import SignupForm from './SignupForm'
 import SuccessScreen from './SuccessScreen'
-import HeroOrb from './HeroOrb'
 import TiltCard from './TiltCard'
 import NextMeetup from './NextMeetup'
 import LearnTeachBoard from './LearnTeachBoard'
@@ -111,6 +110,14 @@ export default function HomePage() {
 
       <main>
         <section className="home-hero">
+          <img
+            className="home-hero-photo"
+            src="/hidalgo-county-courthouse.webp"
+            alt="Hidalgo County Courthouse in Edinburg, Texas"
+            width="1536"
+            height="1023"
+            fetchPriority="high"
+          />
           <div className="home-hero-copy">
             <p className="eyebrow">Rio Grande Valley, Texas</p>
             <h1 className="home-hero-title">
@@ -125,7 +132,6 @@ export default function HomePage() {
               <a href="#programs" className="btn btn-quiet">See what we teach <Arrow /></a>
             </div>
           </div>
-          <HeroOrb />
         </section>
 
         <NextMeetup />
