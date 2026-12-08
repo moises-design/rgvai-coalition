@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import usePageMeta from '../hooks/usePageMeta'
 import { metaFor } from '../data/pageMeta'
 import SiteHeader from './SiteHeader'
@@ -69,16 +69,8 @@ function Arrow() {
 
 export default function HomePage() {
   const [registrant, setRegistrant] = useState(null)
-  const { hash } = useLocation()
 
   usePageMeta(metaFor('/'))
-
-  // Arriving from another page with /#join should land on the form.
-  useEffect(() => {
-    if (!hash) return
-    const el = document.getElementById(hash.slice(1))
-    if (el) el.scrollIntoView()
-  }, [hash])
 
   // Fade sections in as they scroll into view.
   useEffect(() => {
