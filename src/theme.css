@@ -207,12 +207,15 @@
 .footer-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 24px;
+  align-items: center;
+  gap: 0 20px;
 }
 
 .footer-nav-link {
-  display: inline-block;
-  padding: 6px 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
   color: var(--text-secondary);
   text-decoration: none;
   transition: color 0.2s;

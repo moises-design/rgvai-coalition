@@ -19,6 +19,7 @@ import AiForNonprofitsPage from './components/AiForNonprofitsPage'
 import LearnPage from './components/LearnPage'
 import ShowcasePage from './components/ShowcasePage'
 import SupportPage from './components/SupportPage'
+import HashScroll from './components/HashScroll'
 import './App.css'
 import './theme.css'
 import './home.css'
@@ -44,6 +45,7 @@ function SuperAdminRoute() {
 export default function App() {
   return (
     <BrowserRouter>
+      <HashScroll />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/digital-literacy" element={<DigitalLiteracyPage />} />

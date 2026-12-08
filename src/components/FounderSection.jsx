@@ -23,15 +23,25 @@ function FounderPhoto() {
     )
   }
 
+  const alt = FOUNDER.photoAlt || FOUNDER.name
+  const fallback = FOUNDER.photoFallback && FOUNDER.photoFallback !== FOUNDER.photo
+    ? FOUNDER.photoFallback
+    : ''
+
   return (
-    <img
-      className="founder-photo"
-      src={FOUNDER.photo}
-      alt={FOUNDER.name}
-      width="160"
-      height="160"
-      onError={() => setFailed(true)}
-    />
+    <picture>
+      {fallback && FOUNDER.photo.endsWith('.webp') && (
+        <source srcSet={FOUNDER.photo} type="image/webp" />
+      )}
+      <img
+        className="founder-photo"
+        src={fallback || FOUNDER.photo}
+        alt={alt}
+        width="160"
+        height="160"
+        onError={() => setFailed(true)}
+      />
+    </picture>
   )
 }
 

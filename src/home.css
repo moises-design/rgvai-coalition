@@ -374,31 +374,6 @@
   font-weight: 500;
 }
 
-.host-band {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 20px 32px;
-  margin-top: 20px;
-  padding: 28px 32px;
-  border-radius: 26px;
-  background: var(--bg-soft);
-}
-
-.host-band-title {
-  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-}
-
-.host-band-body {
-  margin-top: 6px;
-  font-size: 1rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
 .btn-dark {
   background: var(--text-primary);
   color: #ffffff;
@@ -893,6 +868,9 @@
   height: 160px;
   border-radius: 24px;
   object-fit: cover;
+  /* The file is a square head-and-shoulders crop. If the slot is shorter
+     than the image, keep the face in frame rather than the jacket. */
+  object-position: center 38%;
 }
 
 .founder-photo-fallback {
