@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import Logo from './Logo'
 
 const NAV_LINKS = [
   { to: '/', label: 'Home' },
@@ -15,7 +14,9 @@ export default function SiteHeader() {
 
   return (
     <header className={`site-header${open ? ' is-open' : ''}`}>
-      <Logo />
+      <Link to="/" className="logo" aria-label="RGV AI Coalition Community, home">
+        <img src="/rgvai-community-logo.webp" alt="" width="84" height="68" />
+      </Link>
 
       <button
         type="button"
