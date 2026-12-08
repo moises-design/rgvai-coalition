@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import usePageMeta from '../hooks/usePageMeta'
+import { metaFor } from '../data/pageMeta'
 import SiteHeader from './SiteHeader'
 import SiteFooter from './SiteFooter'
 
@@ -13,11 +14,7 @@ export default function UnsubscribePage() {
   const [state, setState] = useState('idle') // idle | working | off | on | error
   const [message, setMessage] = useState('')
 
-  usePageMeta({
-    title: 'Email preferences — RGV AI Coalition',
-    description: 'Stop or restart reminder emails from the RGV AI Coalition.',
-    path: '/unsubscribe',
-  })
+  usePageMeta(metaFor('/unsubscribe'))
 
   async function send(action) {
     setState('working')

@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import usePageMeta from './hooks/usePageMeta'
+import { metaFor } from './data/pageMeta'
 import HomePage from './components/HomePage'
+import NotFoundPage from './components/NotFoundPage'
 import AdminLogin from './components/AdminLogin'
 import AdminDashboard from './components/AdminDashboard'
 import MemberPortal from './components/MemberPortal'
@@ -21,6 +24,7 @@ import './theme.css'
 import './home.css'
 
 function AdminRoute() {
+  usePageMeta(metaFor('/admin'))
   const stored = sessionStorage.getItem('admin_token')
   const [token, setToken] = useState(stored || '')
 
@@ -29,6 +33,7 @@ function AdminRoute() {
 }
 
 function SuperAdminRoute() {
+  usePageMeta(metaFor('/superadmin'))
   const stored = sessionStorage.getItem('superadmin_token')
   const [token, setToken] = useState(stored || '')
 
@@ -54,6 +59,7 @@ export default function App() {
         <Route path="/admin" element={<AdminRoute />} />
         <Route path="/superadmin" element={<SuperAdminRoute />} />
         <Route path="/member" element={<MemberPortal />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   )

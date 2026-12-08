@@ -143,7 +143,7 @@ text(s, LEFT, 2.3, WIDTH, 2.4, [dict(text=T[0], font=HEAD, bold=True, size=72, c
 text(s, LEFT, 4.7, WIDTH, 0.9, [dict(text=K['tagline'], size=32, color=PALE, line=1.2)])
 
 # 2 who we are (the same short bios as the healthcare deck)
-s = new_slide(notes_for(2, 'Moises Segovia. A healthcare and technology entrepreneur based in the Rio Grande Valley, owner of Life Star EMS and co-owner of Rio Care EMS. He worked as an EMT. Through Vital Care he is developing software and exploring practical uses of AI.\n\n'
+s = new_slide(notes_for(2, 'Moises Segovia. A healthcare and technology entrepreneur based in the Rio Grande Valley, co-owner of Life Star EMS and co-owner of Rio Care EMS. He worked as an EMT. Through Vital Care he is developing software and exploring practical uses of AI.\n\n'
     'Rich Gomez. He has done marketing for over 15 years and has worked with AI since it started, building the follow-up and automation that keeps schedules full. As a biomed tech he went into different clinics and saw the paperwork pile up while staff were stretched thin.'))
 title(s, T[1], 0.55)
 for x, who in zip((0.59, 6.82), K['presenters']):

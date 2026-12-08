@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import usePageMeta from '../hooks/usePageMeta'
+import { metaFor } from '../data/pageMeta'
 import SiteHeader from './SiteHeader'
 import SiteFooter from './SiteFooter'
 import LearnTeachBoard from './LearnTeachBoard'
@@ -9,12 +10,7 @@ import LearnTeachBoard from './LearnTeachBoard'
 export default function LearnPage() {
   const [params] = useSearchParams()
 
-  usePageMeta({
-    title: 'Learn or teach — RGV AI Coalition',
-    description: 'Tell the RGV AI Coalition what you want to learn about AI and what you could teach. No account needed.',
-    ogTitle: 'What do you want to learn about AI?',
-    path: '/learn',
-  })
+  usePageMeta(metaFor('/learn'))
 
   return (
     <div className="page">

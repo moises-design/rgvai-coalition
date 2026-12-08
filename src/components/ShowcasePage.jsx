@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import usePageMeta from '../hooks/usePageMeta'
+import { metaFor } from '../data/pageMeta'
 import SiteHeader from './SiteHeader'
 import SiteFooter from './SiteFooter'
 
@@ -30,12 +31,7 @@ export default function ShowcasePage() {
   const [state, setState] = useState('idle') // idle | working | done | error
   const [message, setMessage] = useState('')
 
-  usePageMeta({
-    title: 'Built in the Valley — RGV AI Coalition',
-    description: 'Projects built with AI by people in the Rio Grande Valley. Share yours, no account needed.',
-    ogTitle: 'Built in the Valley, with AI',
-    path: '/showcase',
-  })
+  usePageMeta(metaFor('/showcase'))
 
   useEffect(() => {
     let active = true

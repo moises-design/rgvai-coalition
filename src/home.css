@@ -869,3 +869,153 @@
     transition: none;
   }
 }
+
+/* ── Founder ── */
+.founder-section {
+  padding-top: 72px;
+  padding-bottom: 32px;
+}
+
+.founder-card {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 36px;
+  align-items: center;
+  max-width: 820px;
+  padding: 28px;
+  border-radius: 28px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+}
+
+.founder-photo {
+  width: 160px;
+  height: 160px;
+  border-radius: 24px;
+  object-fit: cover;
+}
+
+.founder-photo-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-soft);
+  color: var(--cyan-dim);
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.founder-name {
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.founder-role {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.founder-facts {
+  margin-top: 18px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.founder-facts li {
+  position: relative;
+  padding-left: 16px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.founder-facts li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+
+/* ── Workshop proof ── */
+.workshop-proof {
+  margin-top: 28px;
+}
+
+.workshop-proof-title {
+  margin-bottom: 18px;
+  font-size: clamp(1.4rem, 2.4vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.workshop-proof-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+}
+
+.workshop-proof-card {
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+}
+
+.workshop-proof-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.workshop-proof-copy {
+  padding: 18px 18px 20px;
+}
+
+.workshop-proof-copy h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.workshop-proof-date,
+.workshop-proof-count {
+  margin-top: 6px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.page .workshop-proof-band {
+  padding-bottom: 0;
+}
+
+.page .workshop-proof-band .workshop-proof {
+  margin-top: 0;
+}
+
+@media (max-width: 700px) {
+  .founder-card {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 20px;
+    padding: 22px;
+  }
+
+  .founder-photo,
+  .founder-photo-fallback {
+    width: 120px;
+    height: 120px;
+  }
+}

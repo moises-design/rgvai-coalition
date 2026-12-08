@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import usePageMeta from '../hooks/usePageMeta'
+import { metaFor } from '../data/pageMeta'
 import SiteHeader from './SiteHeader'
 import SiteFooter from './SiteFooter'
+import FounderSection from './FounderSection'
+import WorkshopProof from './WorkshopProof'
 import SignupForm from './SignupForm'
 import SuccessScreen from './SuccessScreen'
 import TiltCard from './TiltCard'
@@ -68,13 +71,7 @@ export default function HomePage() {
   const [registrant, setRegistrant] = useState(null)
   const { hash } = useLocation()
 
-  usePageMeta({
-    title: 'RGV AI Coalition: AI the Valley can trust',
-    description: "The Rio Grande Valley's AI community. Learn AI in plain language, use it responsibly, and build with it alongside your neighbors.",
-    ogTitle: 'RGV AI Coalition: Connect. Collaborate. Innovate.',
-    ogDescription: "The Rio Grande Valley's AI community. Learn AI in plain language, use it responsibly, and build with it alongside your neighbors.",
-    path: '/',
-  })
+  usePageMeta(metaFor('/'))
 
   // Arriving from another page with /#join should land on the form.
   useEffect(() => {
@@ -135,6 +132,8 @@ export default function HomePage() {
         </section>
 
         <NextMeetup />
+
+        <FounderSection />
 
         <section className="home-section home-pillars" aria-label="What we do">
           {PILLARS.map((pillar, i) => (
@@ -200,13 +199,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="host-band" data-reveal>
-            <div>
-              <h3 className="host-band-title">Bring a hands-on workshop to your group.</h3>
-              <p className="host-band-body">You bring the room. We bring the slides, a follow-along page and the QR codes.</p>
-            </div>
-            <Link to="/workshops" className="btn btn-dark">See workshops <Arrow /></Link>
-          </div>
+          <WorkshopProof title="Workshops" />
 
           <ul className="audience-list" aria-label="Who our programs are for" data-reveal>
             {AUDIENCES.map(name => (

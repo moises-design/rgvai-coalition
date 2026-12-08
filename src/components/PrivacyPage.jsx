@@ -1,4 +1,5 @@
 import usePageMeta from '../hooks/usePageMeta'
+import { metaFor } from '../data/pageMeta'
 import SiteHeader from './SiteHeader'
 import SiteFooter from './SiteFooter'
 
@@ -58,12 +59,7 @@ const SERVICES = [
 ]
 
 export default function PrivacyPage() {
-  usePageMeta({
-    title: 'Privacy Policy — RGV AI Coalition',
-    description: 'What information the RGV AI Coalition website collects, why, which services handle it, and how to ask us to change or delete it.',
-    ogTitle: 'Privacy Policy — RGV AI Coalition',
-    path: '/privacy',
-  })
+  usePageMeta(metaFor('/privacy'))
 
   return (
     <div className="page">

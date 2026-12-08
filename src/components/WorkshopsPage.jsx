@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
 import usePageMeta from '../hooks/usePageMeta'
+import { metaFor } from '../data/pageMeta'
 import SiteHeader from './SiteHeader'
 import SiteFooter from './SiteFooter'
+import WorkshopProof from './WorkshopProof'
 import {
   FORMAT_STEPS,
   HOST_WE_BRING,
@@ -11,12 +13,7 @@ import {
 } from '../data/workshops'
 
 export default function WorkshopsPage() {
-  usePageMeta({
-    title: 'Hands-on AI Workshops — RGV AI Coalition',
-    description: 'Hands-on AI workshops for clinics, small businesses, nonprofits, educators and local government in the Rio Grande Valley. Laptops out, real tasks, prompts to take home.',
-    ogTitle: 'Hands-on AI Workshops — RGV AI Coalition',
-    path: '/workshops',
-  })
+  usePageMeta(metaFor('/workshops'))
 
   return (
     <div className="page">
@@ -36,6 +33,10 @@ export default function WorkshopsPage() {
               Tell us what to teach next
             </a>
           </div>
+        </section>
+
+        <section className="dl-section workshop-proof-band" aria-label="Book a workshop">
+          <WorkshopProof to="/workshops#host" buttonClass="cta-btn-primary" />
         </section>
 
         <section className="dl-section" aria-labelledby="format-title">

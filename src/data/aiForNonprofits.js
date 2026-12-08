@@ -147,7 +147,7 @@ export const NONPROFITS = {
     slug: 'ai-for-nonprofits',
     tagline: 'More mission, less paperwork.',
     presenters: [
-      { name: 'Moises Segovia', side: 'Founder, RGV AI Coalition', items: ['Owner, Life Star EMS', 'Co-owner, Rio Care EMS', 'Former EMT', 'Building Vital Care'] },
+      { name: 'Moises Segovia', side: 'Founder, RGV AI Coalition', items: ['Co-owner, Life Star EMS', 'Co-owner, Rio Care EMS', 'Former EMT', 'Building Vital Care'] },
       { name: 'Rich Gomez', side: 'Marketing and systems', items: ['15+ years in marketing', 'Biomed tech in clinics', 'Builds follow-up automation'] },
     ],
     goal: 'more time for the mission.',
