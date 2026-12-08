@@ -1325,6 +1325,26 @@
   border-top: 1px solid var(--border);
 }
 
+.afh-contact-logo {
+  display: block;
+  width: 168px;
+  height: auto;
+  margin-bottom: 14px;
+}
+
+.not-found {
+  padding-top: 72px;
+  padding-bottom: 96px;
+}
+
+.not-found .dl-hero-title {
+  margin-bottom: 12px;
+}
+
+.not-found .dl-hero-subtitle {
+  margin-bottom: 28px;
+}
+
 .afh-contact-label {
   font-family: var(--font-sans);
   font-size: 0.8rem !important;

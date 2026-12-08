@@ -117,14 +117,14 @@ def notes_for(n, full=None): return T[n - 1] if not full else T[n - 1] + '\n\n' 
 s = new_slide(T[0]); s.shapes.add_picture(os.path.join(ASSETS, 'cover.jpg'), 0, 0, width=prs.slide_width, height=prs.slide_height)
 
 # 2 who we are
-s = new_slide(notes_for(2, 'Moises Segovia, the medical side. A healthcare and technology entrepreneur based in the Rio Grande Valley. As the owner of Life Star EMS and co-owner of Rio Care EMS, he brings firsthand experience with the challenges healthcare teams face every day. He worked as an EMT, so he knows what happens when communication breaks down under pressure.\n\n'
+s = new_slide(notes_for(2, 'Moises Segovia, the medical side. A healthcare and technology entrepreneur based in the Rio Grande Valley. As the co-owner of Life Star EMS and co-owner of Rio Care EMS, he brings firsthand experience with the challenges healthcare teams face every day. He worked as an EMT, so he knows what happens when communication breaks down under pressure.\n\n'
     'Moises builds the tools, too. Through Vital Care, he is developing software and exploring practical uses of AI to reduce paperwork, improve communication, and support healthcare professionals. His focus is simple: give teams more time to care for people.\n\n'
     'Rich Gomez, the systems side. He has done marketing for over 15 years and has worked with AI since it started, building the follow-up and automation that keeps schedules full.\n\n'
     'Rich has seen your front desk up close. As a biomed tech he went into different clinics, so he saw the phones, check-ins, and paperwork piling up while staff were stretched thin.\n\n'
     'The one thing: If every follow-up happens on time, every time, the schedule stays full and balances do not age in silence. Everything in this system exists to make that one thing true.'))
 title(s, T[1], 0.55)
 for x, name, side, items in [
-    (0.59, 'Moises Segovia', 'The medical side', ['Owner, Life Star EMS', 'Co-owner, Rio Care EMS', 'Former EMT', 'Building Vital Care']),
+    (0.59, 'Moises Segovia', 'The medical side', ['Co-owner, Life Star EMS', 'Co-owner, Rio Care EMS', 'Former EMT', 'Building Vital Care']),
     (6.82, 'Rich Gomez', 'The systems side', ['15+ years in marketing', 'Biomed tech in clinics', 'Builds follow-up automation'])]:
     card(s, x, 2.15, 5.94, 3.3, CARD)
     text(s, x + 0.35, 2.4, 5.24, 3.0, [dict(text=name, font=HEAD, bold=True, size=26, color=INK, line=1.1, after=2),

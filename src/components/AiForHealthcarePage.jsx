@@ -1,5 +1,6 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import usePageMeta from '../hooks/usePageMeta'
+import { metaFor } from '../data/pageMeta'
 import SiteHeader from './SiteHeader'
 import SiteFooter from './SiteFooter'
 import FrontDeskReviewForm from './FrontDeskReviewForm'
@@ -16,7 +17,7 @@ import {
   PROMPTS,
   REMINDER_NOTE,
   REMINDER_TEXTS,
-  RICH_CONTACT,
+  BOOK_CONTACT,
   SLIDES,
   fillTemplate,
 } from '../data/aiForHealthcare'
@@ -259,15 +260,7 @@ function SlideCompanion({ slide }) {
 }
 
 export default function AiForHealthcarePage() {
-  usePageMeta({
-    title: 'AI Front Desk Automation for Healthcare — RGV AI Coalition',
-    description:
-      'Follow along with the AI Front Desk Automation for Healthcare workshop: the slides, four hands-on prompts ready to copy, and take-home front desk scripts.',
-    ogTitle: 'AI Front Desk Automation for Healthcare — RGV AI Coalition',
-    ogDescription:
-      'Workshop slides, hands-on prompts ready to copy, and take-home front desk scripts for healthcare teams in the Rio Grande Valley.',
-    path: '/ai-for-healthcare',
-  })
+  usePageMeta(metaFor('/ai-for-healthcare'))
 
   const [slide, setSlide] = useState(() => slideFromHash(window.location.hash) || 1)
   const [clinic, setClinic] = useState(loadClinic)
@@ -331,7 +324,6 @@ export default function AiForHealthcarePage() {
 
   const current = SLIDES[slide - 1]
   const upcoming = SLIDES[slide]
-  const hasContact = Boolean(RICH_CONTACT.email || RICH_CONTACT.phone)
 
   return (
     <ClinicContext.Provider value={clinicContext}>
@@ -440,18 +432,17 @@ export default function AiForHealthcarePage() {
                 front desk review and we will map your first pilot workflow together.
               </p>
               <div className="afh-contact">
-                <p className="afh-contact-label">Your contact</p>
-                <p className="dl-contact-name">{RICH_CONTACT.name}</p>
-                {hasContact && (
-                  <ul className="afh-contact-list">
-                    {RICH_CONTACT.email && (
-                      <li><a href={`mailto:${RICH_CONTACT.email}`}>{RICH_CONTACT.email}</a></li>
-                    )}
-                    {RICH_CONTACT.phone && (
-                      <li><a href={`tel:${RICH_CONTACT.phone.replace(/[^\d+]/g, '')}`}>{RICH_CONTACT.phone}</a></li>
-                    )}
-                  </ul>
-                )}
+                <img
+                  className="afh-contact-logo"
+                  src="/rgvai-community-logo-light.png"
+                  alt=""
+                  width="168"
+                  height="136"
+                />
+                <p className="dl-contact-name">{BOOK_CONTACT.name}</p>
+                <ul className="afh-contact-list">
+                  <li><a href={`mailto:${BOOK_CONTACT.email}`}>{BOOK_CONTACT.email}</a></li>
+                </ul>
               </div>
             </div>
             <FrontDeskReviewForm />

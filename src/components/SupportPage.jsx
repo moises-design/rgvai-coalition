@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import usePageMeta from '../hooks/usePageMeta'
+import { metaFor } from '../data/pageMeta'
 import SiteHeader from './SiteHeader'
 import SiteFooter from './SiteFooter'
 import { mailtoLink } from '../data/workshops'
@@ -8,12 +9,7 @@ import { IS_REGISTERED_NONPROFIT, WAYS_TO_SUPPORT, WHERE_SUPPORT_GOES } from '..
 // For sponsors, hosts and volunteers. No payments happen on this site:
 // every action is an email or a link to another page.
 export default function SupportPage() {
-  usePageMeta({
-    title: 'Support — RGV AI Coalition',
-    description: 'Sponsor a workshop, host a session or teach. How to support free, hands-on AI learning in the Rio Grande Valley.',
-    ogTitle: 'Support hands-on AI learning in the Valley',
-    path: '/support',
-  })
+  usePageMeta(metaFor('/support'))
 
   return (
     <div className="page">

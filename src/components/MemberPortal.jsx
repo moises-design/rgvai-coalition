@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../supabase'
+import usePageMeta from '../hooks/usePageMeta'
+import { metaFor } from '../data/pageMeta'
 import Logo, { LogoMark } from './Logo'
 
 const CATEGORY_COLORS = {
@@ -369,6 +371,7 @@ function getUrlError() {
 }
 
 export default function MemberPortal() {
+  usePageMeta(metaFor('/member'))
   const [notice, setNotice] = useState(() => {
     const code = getUrlError()
     if (!code) return ''

@@ -1,4 +1,5 @@
 import usePageMeta from '../hooks/usePageMeta'
+import { metaFor } from '../data/pageMeta'
 import SiteHeader from './SiteHeader'
 import SiteFooter from './SiteFooter'
 
@@ -71,15 +72,7 @@ function mailtoLink(subject) {
 }
 
 export default function DigitalLiteracyPage() {
-  usePageMeta({
-    title: 'Digital Literacy & AI Access — RGV AI Coalition',
-    description:
-      'RGV AI Coalition helps Rio Grande Valley residents, nonprofits, small businesses, educators, and local leaders build digital and AI skills through workshops, training, and community partnerships.',
-    ogTitle: 'Digital Literacy & AI Access — RGV AI Coalition',
-    ogDescription:
-      'Workshops, training, and partnerships to help the Rio Grande Valley build digital and AI skills for students, businesses, nonprofits, educators, and community organizations.',
-    path: '/digital-literacy',
-  })
+  usePageMeta(metaFor('/digital-literacy'))
 
   return (
     <div className="page">

@@ -149,7 +149,7 @@ export const SMALL_BUSINESS = {
     slug: 'ai-for-small-business',
     tagline: 'Get your evenings back.',
     presenters: [
-      { name: 'Moises Segovia', side: 'Runs businesses here', items: ['Owner, Life Star EMS', 'Co-owner, Rio Care EMS', 'Former EMT', 'Building Vital Care'] },
+      { name: 'Moises Segovia', side: 'Runs businesses here', items: ['Co-owner, Life Star EMS', 'Co-owner, Rio Care EMS', 'Former EMT', 'Building Vital Care'] },
       { name: 'Rich Gomez', side: 'Marketing and systems', items: ['15+ years in marketing', 'Biomed tech in clinics', 'Builds follow-up automation'] },
     ],
     goal: 'less busywork after closing.',
