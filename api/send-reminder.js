@@ -1,12 +1,8 @@
-import { createClient } from '@supabase/supabase-js'
+import { supabase } from './_supabase.js'
 import { Resend } from 'resend'
 import { buildReminderEmail, meetingHasPassed, reminderSubject } from './_email.js'
 import { ADMIN, SUPER, interestLink, requireAdmin, unsubscribeHeaders, unsubscribeLinks } from './_guard.js'
 
-const supabase = createClient(
-  process.env.VITE_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-)
 const EMAIL_FROM = 'RGV AI Coalition <hello@rgvaicoalition.com>'
 
 export default async function handler(req, res) {

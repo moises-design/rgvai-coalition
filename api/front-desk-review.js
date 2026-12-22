@@ -1,15 +1,10 @@
-import { createClient } from '@supabase/supabase-js'
+import { supabase } from './_supabase.js'
 import { Resend } from 'resend'
 import { clientIp, overLimit, recordHit } from './_guard.js'
 
 // Receives "Book your front desk review" requests from /ai-for-healthcare.
 // Stores the request in Supabase, then emails a notification to the address in
 // FRONT_DESK_NOTIFY_EMAIL (skipped when that variable is not set).
-
-const supabase = createClient(
-  process.env.VITE_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-)
 
 const WORKFLOWS = ['Missed calls', 'Reminders and no-shows', 'Billing follow-up', 'Not sure yet']
 

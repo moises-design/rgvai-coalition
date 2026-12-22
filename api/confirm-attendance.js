@@ -1,10 +1,5 @@
-import { createClient } from '@supabase/supabase-js'
+import { supabase } from './_supabase.js'
 import { ADMIN, SUPER, readBody, requireAdmin } from './_guard.js'
-
-const supabase = createClient(
-  process.env.VITE_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-)
 
 async function getSessionUser(req) {
   const auth = req.headers.authorization

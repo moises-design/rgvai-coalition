@@ -1,10 +1,5 @@
-import { createClient } from '@supabase/supabase-js'
+import { supabase } from './_supabase.js'
 import { SUPER, readBody, requireAdmin } from './_guard.js'
-
-const supabase = createClient(
-  process.env.VITE_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-)
 
 // listUsers is paginated (50 by default). Walk every page so a member past
 // the first page still has their sign-in account removed with the RSVP.

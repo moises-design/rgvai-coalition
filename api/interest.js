@@ -1,11 +1,6 @@
-import { createClient } from '@supabase/supabase-js'
+import { supabase } from './_supabase.js'
 import { ADMIN, SUPER, clientIp, interestVoterKey, overLimit, recordHit, requireAdmin, validInterestToken } from './_guard.js'
 import { RESULTS_MIN_PEOPLE, TOPIC_IDS } from '../src/data/topics.js'
-
-const supabase = createClient(
-  process.env.VITE_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-)
 
 const MAX_PER_HOUR = 20 // answers accepted per network address, per hour
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/

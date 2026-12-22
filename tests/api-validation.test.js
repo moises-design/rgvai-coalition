@@ -92,6 +92,19 @@ describe('public API validation', () => {
   })
 })
 
+describe('missing database settings', () => {
+  it('lets API modules load when Supabase env vars are absent', async () => {
+    const { spawnSync } = await import('node:child_process')
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', "await import('./api/join.js'); await import('./api/send-magic-link.js'); await import('./api/front-desk-review.js'); console.log('loaded')"], {
+      cwd: new URL('..', import.meta.url),
+      env: { ...process.env, VITE_SUPABASE_URL: '', SUPABASE_SERVICE_ROLE_KEY: '' },
+      encoding: 'utf8',
+    })
+    assert.equal(result.status, 0, result.stderr)
+    assert.match(result.stdout, /loaded/)
+  })
+})
+
 describe('magic link redirect', () => {
   it('asks Supabase to send the member to /member, not the home page', () => {
     assert.match(sendMagicLinkSource, /redirectTo:\s*MEMBER_REDIRECT/)

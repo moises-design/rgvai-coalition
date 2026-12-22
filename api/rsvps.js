@@ -1,10 +1,5 @@
-import { createClient } from '@supabase/supabase-js'
+import { supabase } from './_supabase.js'
 import { ADMIN, SUPER, requireAdmin } from './_guard.js'
-
-const supabase = createClient(
-  process.env.VITE_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-)
 
 const COLUMNS = 'id, name, email, phone, role, ai_primary, ai_secondary, created_at'
 

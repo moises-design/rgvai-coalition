@@ -1,12 +1,7 @@
-import { createClient } from '@supabase/supabase-js'
+import { supabase } from './_supabase.js'
 import { Resend } from 'resend'
 import { buildPortalLinkEmail } from './_email.js'
 import { clientIp, overLimit, readBody, recordHit } from './_guard.js'
-
-const supabase = createClient(
-  process.env.VITE_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-)
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MEMBER_REDIRECT = 'https://rgvaicoalition.com/member'
