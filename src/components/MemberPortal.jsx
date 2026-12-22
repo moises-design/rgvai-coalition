@@ -35,14 +35,19 @@ function MemberLogin({ notice }) {
     if (!email.trim()) { setError('Email is required'); return }
     setLoading(true)
     setError('')
-    const res = await fetch('/api/send-magic-link', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email.trim().toLowerCase() }),
-    })
+    let res
+    try {
+      res = await fetch('/api/send-magic-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim().toLowerCase() }),
+      })
+    } catch {
+      res = null
+    }
     setLoading(false)
-    if (!res.ok) {
-      setError(res.status === 404 ? 'no-rsvp' : res.status === 429
+    if (!res?.ok) {
+      setError(res?.status === 404 ? 'no-rsvp' : res?.status === 429
         ? 'Too many requests. Please wait a few minutes and try again.'
         : 'We could not send the link. Please try again.')
       return
@@ -139,21 +144,29 @@ function MemberContent({ session }) {
   useEffect(() => {
     async function loadData() {
       const email = session.user.email
-      const [rsvpRes, meetingRes, announcementsRes, resourcesRes, confirmRes] = await Promise.all([
-        supabase.from('rsvps').select('name, email, phone, ai_primary, ai_secondary, created_at')
-          .eq('email', email).single(),
-        supabase.from('meeting_details').select('*').eq('id', 1).single(),
-        supabase.from('announcements').select('*').order('created_at', { ascending: false }),
-        supabase.from('resources').select('*').order('created_at', { ascending: false }),
-        fetch('/api/confirm-attendance', {
-          headers: { Authorization: `Bearer ${session.access_token}` },
-        }).then(r => r.json()),
-      ])
-      setRsvp(rsvpRes.data)
-      setMeeting(meetingRes.data)
-      setAnnouncements(announcementsRes.data || [])
-      setResources(resourcesRes.data || [])
-      setConfirmed(confirmRes.confirmed || false)
+      try {
+        const [rsvpRes, meetingRes, announcementsRes, resourcesRes, confirmRes] = await Promise.all([
+          supabase.from('rsvps').select('name, email, phone, ai_primary, ai_secondary, created_at')
+            .eq('email', email).single(),
+          supabase.from('meeting_details').select('*').eq('id', 1).single(),
+          supabase.from('announcements').select('*').order('created_at', { ascending: false }),
+          supabase.from('resources').select('*').order('created_at', { ascending: false }),
+          fetch('/api/confirm-attendance', {
+            headers: { Authorization: `Bearer ${session.access_token}` },
+          }).then(r => r.json()).catch(() => ({})),
+        ])
+        setRsvp(rsvpRes.data)
+        setMeeting(meetingRes.data)
+        setAnnouncements(announcementsRes.data || [])
+        setResources(resourcesRes.data || [])
+        setConfirmed(confirmRes.confirmed || false)
+      } catch {
+        setRsvp(null)
+        setMeeting(null)
+        setAnnouncements([])
+        setResources([])
+        setConfirmed(false)
+      }
       setLoading(false)
     }
     loadData()
@@ -299,14 +312,18 @@ function MemberContent({ session }) {
                   <div key={r.id}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
                       <CategoryBadge category={r.category} />
-                      <a
-                        href={r.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{ color: 'var(--text-primary)', fontWeight: 600, fontSize: '0.9rem', textDecoration: 'none' }}
-                      >
-                        {r.title} →
-                      </a>
+                      {/^https:\/\//i.test(r.url || '') ? (
+                        <a
+                          href={r.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ color: 'var(--text-primary)', fontWeight: 600, fontSize: '0.9rem', textDecoration: 'none' }}
+                        >
+                          {r.title} →
+                        </a>
+                      ) : (
+                        <span style={{ color: 'var(--text-primary)', fontWeight: 600, fontSize: '0.9rem' }}>{r.title}</span>
+                      )}
                     </div>
                     {r.description && (
                       <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)', paddingLeft: '0' }}>

@@ -1,10 +1,5 @@
-import { createClient } from '@supabase/supabase-js'
+import { supabase } from './_supabase.js'
 import { clientIp, overLimit, recordHit } from './_guard.js'
-
-const supabase = createClient(
-  process.env.VITE_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-)
 
 const MAX_PER_HOUR = 5 // sign-ups accepted per network address, per hour
 const clean = (value, max) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max)

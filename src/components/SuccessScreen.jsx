@@ -1,17 +1,21 @@
 import { useState } from 'react'
 import Logo, { LogoMark } from './Logo'
 
-export default function SuccessScreen({ name, email }) {
+export default function SuccessScreen({ name, email, linkSent = true }) {
   const [resendState, setResendState] = useState('idle') // 'idle' | 'sending' | 'sent' | 'error'
 
   async function handleResend() {
     setResendState('sending')
-    const res = await fetch('/api/send-magic-link', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email }),
-    })
-    setResendState(res.ok ? 'sent' : 'error')
+    try {
+      const res = await fetch('/api/send-magic-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      })
+      setResendState(res.ok ? 'sent' : 'error')
+    } catch {
+      setResendState('error')
+    }
   }
 
   return (
@@ -34,16 +38,20 @@ export default function SuccessScreen({ name, email }) {
             <span className="detail-value">{name}</span>
           </div>
           <div className="success-detail">
-            <span className="detail-label">Portal link sent to</span>
+            <span className="detail-label">{linkSent || resendState === 'sent' ? 'Portal link sent to' : 'Email'}</span>
             <span className="detail-value">{email}</span>
           </div>
           <div className="success-magic-link-note">
             <span className="event-detail-icon" aria-hidden="true">◈</span>
             <div style={{ flex: 1 }}>
-              <p>We sent a <strong>member portal link</strong> to your email. Click it to see meeting details, announcements and resources.</p>
+              <p>{linkSent || resendState === 'sent'
+                ? <>We sent a <strong>member portal link</strong> to your email. Click it to see meeting details, announcements and resources.</>
+                : <>You are on the member list, but we could not send the <strong>member portal link</strong> just now. Use Resend, or request a new link from the member page.</>}</p>
               <div style={{ marginTop: '10px', fontSize: '0.82rem' }}>
                 {resendState === 'idle' && (
-                  <span>Didn't get it? <button className="resend-link-btn" onClick={handleResend}>Resend it</button></span>
+                  <span>{linkSent ? "Didn't get it? " : ''}
+                    <button className="resend-link-btn" onClick={handleResend}>{linkSent ? 'Resend it' : 'Send the portal link'}</button>
+                  </span>
                 )}
                 {resendState === 'sending' && (
                   <span style={{ color: 'var(--text-muted)' }}>Resending…</span>

@@ -90,7 +90,7 @@ export default function HomePage() {
   }, [registrant])
 
   if (registrant) {
-    return <SuccessScreen name={registrant.name} email={registrant.email} />
+    return <SuccessScreen name={registrant.name} email={registrant.email} linkSent={registrant.linkSent !== false} />
   }
 
   return (

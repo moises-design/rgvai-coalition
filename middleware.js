@@ -11,6 +11,7 @@ const STATIC_PREFIXES = [
   '/ai-for-nonprofits/',
   '/learn/',
   '/founder/',
+  '/workshop-events/',
 ]
 
 const ROOT_FILES = new Set([

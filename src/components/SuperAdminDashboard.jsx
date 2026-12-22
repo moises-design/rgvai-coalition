@@ -786,10 +786,14 @@ function ResourcesTab({ token }) {
                       <CategoryBadge category={r.category} />
                       <p style={{ margin: '6px 0 0', fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>{r.title}</p>
                       {r.description && <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>{r.description}</p>}
-                      <a href={r.url} target="_blank" rel="noopener noreferrer"
-                        style={{ display: 'inline-block', marginTop: '6px', fontSize: '0.75rem', color: 'var(--cyan)', opacity: 0.8, wordBreak: 'break-all' }}>
-                        {r.url}
-                      </a>
+                      {/^https:\/\//i.test(r.url || '') ? (
+                        <a href={r.url} target="_blank" rel="noopener noreferrer"
+                          style={{ display: 'inline-block', marginTop: '6px', fontSize: '0.75rem', color: 'var(--cyan)', opacity: 0.8, wordBreak: 'break-all' }}>
+                          {r.url}
+                        </a>
+                      ) : (
+                        <p style={{ margin: '6px 0 0', fontSize: '0.75rem', color: 'var(--text-muted)', wordBreak: 'break-all' }}>{r.url}</p>
+                      )}
                     </div>
                     <button className="admin-btn" onClick={() => handleDelete(r.id)}
                       style={{ fontSize: '0.72rem', padding: '4px 10px', flexShrink: 0, color: 'var(--error)', borderColor: 'rgba(255,77,109,0.3)' }}>
