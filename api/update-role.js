@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { SUPER, requireAdmin } from './_guard.js'
+import { SUPER, readBody, requireAdmin } from './_guard.js'
 
 const supabase = createClient(
   process.env.VITE_SUPABASE_URL,
@@ -9,7 +9,7 @@ const supabase = createClient(
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
   if (!await requireAdmin(supabase, req, res, 'x-superadmin-token', [SUPER()])) return
-  const { email, role } = req.body
+  const { email, role } = readBody(req)
   if (!email || !['member', 'admin', 'super_admin'].includes(role)) {
     return res.status(400).json({ error: 'Invalid email or role' })
   }

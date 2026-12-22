@@ -23,7 +23,11 @@ function exportCsv(rows) {
   const headers = RSVP_COLUMNS.map(c => c.label).join(',')
   const lines = rows.map(r =>
     [r.name, r.email, r.phone || '', r.ai_primary, r.ai_secondary || '', r.role, formatDate(r.created_at)]
-      .map(v => `"${String(v).replace(/"/g, '""')}"`)
+      .map(v => {
+        const text = String(v)
+        const safe = /^[=+\-@]/.test(text) ? `'${text}` : text
+        return `"${safe.replace(/"/g, '""')}"`
+      })
       .join(',')
   )
   const blob = new Blob([[headers, ...lines].join('\n')], { type: 'text/csv' })

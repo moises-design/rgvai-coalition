@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { ADMIN, SUPER, requireAdmin } from './_guard.js'
+import { ADMIN, SUPER, readBody, requireAdmin } from './_guard.js'
 
 const supabase = createClient(
   process.env.VITE_SUPABASE_URL,
@@ -10,7 +10,7 @@ export default async function handler(req, res) {
   if (!await requireAdmin(supabase, req, res, 'x-admin-token', [ADMIN(), SUPER()])) return
 
   if (req.method === 'POST') {
-    const { title, body } = req.body
+    const { title, body } = readBody(req)
     if (!title?.trim() || !body?.trim()) {
       return res.status(400).json({ error: 'Title and body are required' })
     }

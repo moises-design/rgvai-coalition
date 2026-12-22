@@ -7,15 +7,13 @@ const supabase = createClient(
   process.env.VITE_SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY
 )
-const resend = new Resend(process.env.RESEND_API_KEY)
-
 const EMAIL_FROM = 'RGV AI Coalition <hello@rgvaicoalition.com>'
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
   if (!await requireAdmin(supabase, req, res, 'x-admin-token', [ADMIN(), SUPER()])) return
 
-  const { targetRole } = req.body || {}
+  const { targetRole } = req.body && typeof req.body === 'object' ? req.body : {}
 
   // The email is built from the saved meeting, so there must be a current one.
   const { data: meeting } = await supabase.from('meeting_details').select('*').eq('id', 1).single()
@@ -25,6 +23,11 @@ export default async function handler(req, res) {
   if (meetingHasPassed(meeting)) {
     return res.status(400).json({ error: `The saved meeting (${meeting.event_date}) has already passed. Update it in the Meetings tab first.` })
   }
+  if (!process.env.RESEND_API_KEY) {
+    console.error('send-reminder: RESEND_API_KEY is not set')
+    return res.status(500).json({ error: 'Email is not configured' })
+  }
+  const resend = new Resend(process.env.RESEND_API_KEY)
 
   const load = columns => {
     let query = supabase.from('rsvps').select(columns)

@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { SUPER, requireAdmin } from './_guard.js'
+import { SUPER, httpsUrl, readBody, requireAdmin } from './_guard.js'
 
 const supabase = createClient(
   process.env.VITE_SUPABASE_URL,
@@ -20,12 +20,14 @@ export default async function handler(req, res) {
 
   if (req.method === 'POST') {
     if (!await requireAdmin(supabase, req, res, 'x-superadmin-token', [SUPER()])) return
-    const { title, url, description, category } = req.body
+    const { title, url, description, category } = readBody(req)
     if (!title?.trim() || !url?.trim()) return res.status(400).json({ error: 'Title and URL are required' })
+    const safeUrl = httpsUrl(url)
+    if (!safeUrl) return res.status(400).json({ error: 'The link must be a full web address starting with https://' })
     if (!VALID_CATEGORIES.includes(category)) return res.status(400).json({ error: 'Invalid category' })
     const { data, error } = await supabase
       .from('resources')
-      .insert([{ title: title.trim(), url: url.trim(), description: description?.trim() || null, category }])
+      .insert([{ title: title.trim(), url: safeUrl, description: description?.trim() || null, category }])
       .select().single()
     if (error) return res.status(500).json({ error: error.message })
     return res.status(201).json(data)

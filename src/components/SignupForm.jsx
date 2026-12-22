@@ -67,13 +67,19 @@ export default function SignupForm({ onSuccess }) {
       setServerError(data.error || 'Something went wrong. Please try again.')
       return
     }
-    await fetch('/api/send-magic-link', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: form.email.trim().toLowerCase() }),
-    })
+    let linkSent = false
+    try {
+      const linkRes = await fetch('/api/send-magic-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: form.email.trim().toLowerCase() }),
+      })
+      linkSent = Boolean(linkRes?.ok)
+    } catch {
+      // Join already succeeded; the success screen offers another send.
+    }
     setSubmitting(false)
-    onSuccess({ name: form.name, email: form.email })
+    onSuccess({ name: form.name, email: form.email, linkSent })
   }
 
   return (

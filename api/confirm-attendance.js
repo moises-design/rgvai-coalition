@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { ADMIN, SUPER, requireAdmin } from './_guard.js'
+import { ADMIN, SUPER, readBody, requireAdmin } from './_guard.js'
 
 const supabase = createClient(
   process.env.VITE_SUPABASE_URL,
@@ -47,7 +47,7 @@ export default async function handler(req, res) {
     const user = await getSessionUser(req)
     if (!user) return res.status(401).json({ error: 'Unauthorized' })
 
-    const { email } = req.body
+    const { email } = readBody(req)
     if (!email?.trim()) return res.status(400).json({ error: 'Email is required' })
     if (email.trim().toLowerCase() !== user.email.toLowerCase()) {
       return res.status(403).json({ error: 'Forbidden' })

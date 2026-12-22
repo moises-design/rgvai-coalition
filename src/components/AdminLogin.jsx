@@ -10,12 +10,21 @@ export default function AdminLogin({ onLogin }) {
     e.preventDefault()
     setLoading(true)
     setError('')
-    const res = await fetch('/api/admin-auth', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password }),
-    })
+    let res
+    try {
+      res = await fetch('/api/admin-auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      })
+    } catch {
+      res = null
+    }
     setLoading(false)
+    if (!res) {
+      setError('We could not check the password. Please try again.')
+      return
+    }
     if (!res.ok) {
       setError(res.status === 429 ? 'Too many wrong passwords. Wait 15 minutes and try again.' : 'Incorrect password.')
       setPassword('')

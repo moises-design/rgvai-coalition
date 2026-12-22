@@ -20,6 +20,24 @@ export function clientIp(req) {
   return first || req.socket?.remoteAddress || 'unknown'
 }
 
+// JSON bodies are objects. Anything else is treated as empty so a missing
+// or malformed body cannot crash a route.
+export function readBody(req) {
+  return req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {}
+}
+
+// Only a normal https address, so a stored link can never run code.
+export function httpsUrl(value) {
+  const text = String(value || '').trim()
+  if (!text || text.length > 500 || /[\s"'<>]/.test(text)) return ''
+  try {
+    const url = new URL(text)
+    return url.protocol === 'https:' && url.hostname.includes('.') ? url.href : ''
+  } catch {
+    return ''
+  }
+}
+
 // True when `key` already has `max` entries of this kind inside the window.
 // If the log table is missing or unreachable the limit is skipped (and the
 // error logged) so a database problem cannot lock everyone out.
