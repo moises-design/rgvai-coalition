@@ -1,16 +1,18 @@
 import { describe, it, before, after, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
-import { mockRes } from './helpers.js'
 import handler, {
   buildForwardPayload,
   createInboundForwardHandler,
   prefixedSubject,
+  readRawBody,
+  resetInboundForwardCache,
   shouldSkipForward,
 } from '../api/inbound-forward.js'
 
 const SECRET_BYTES = crypto.randomBytes(24)
 const WEBHOOK_SECRET = `whsec_${SECRET_BYTES.toString('base64')}`
+const EMAIL_ID = '56761188-7520-42d8-8898-ff6fc54ce618'
 
 function sign(payload, { id = 'msg_test', timestamp = Math.floor(Date.now() / 1000), secret = SECRET_BYTES } = {}) {
   const signed = `${id}.${timestamp}.${payload}`
@@ -27,7 +29,7 @@ function receivedEvent(overrides = {}) {
     type: 'email.received',
     created_at: '2026-12-23T18:00:00.000Z',
     data: {
-      email_id: 'recv_123',
+      email_id: EMAIL_ID,
       from: 'visitor@example.com',
       to: ['hello@rgvaicoalition.com'],
       subject: 'Workshop question',
@@ -36,17 +38,32 @@ function receivedEvent(overrides = {}) {
   }
 }
 
-function signedReq(event, signOptions) {
+function signedRequest(event, signOptions = {}) {
   const body = typeof event === 'string' ? event : JSON.stringify(event)
-  return {
+  return new Request('https://rgvaicoalition.com/api/inbound-forward', {
     method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      ...sign(body, signOptions),
+    },
     body,
-    headers: sign(body, signOptions),
+  })
+}
+
+async function call(target, request) {
+  const response = await target.fetch(request)
+  const text = await response.text()
+  let body
+  try {
+    body = JSON.parse(text)
+  } catch {
+    body = text
   }
+  return { status: response.status, headers: response.headers, body }
 }
 
 const sampleEmail = {
-  id: 'recv_123',
+  id: EMAIL_ID,
   from: 'visitor@example.com',
   to: ['hello@rgvaicoalition.com'],
   created_at: '2026-12-23T18:00:00.000Z',
@@ -61,15 +78,57 @@ const sampleEmail = {
   attachments: [],
 }
 
+function fakeMail(overrides = {}) {
+  const sent = []
+  const mail = {
+    sent,
+    getReceivedEmail: async () => ({ data: sampleEmail, error: null }),
+    sendEmail: async (payload, options) => {
+      sent.push({ payload, options })
+      return { data: { id: 'sent_1' }, error: null }
+    },
+    ...overrides,
+  }
+  return mail
+}
+
 describe('inbound forward helpers', () => {
-  it('prefixes the subject once', () => {
+  it('prefixes the subject once and strips CR/LF', () => {
     assert.equal(prefixedSubject('Hello'), '[RGV AI Coalition] Hello')
     assert.equal(prefixedSubject('[RGV AI Coalition] Hello'), '[RGV AI Coalition] Hello')
     assert.equal(prefixedSubject(''), '[RGV AI Coalition] (no subject)')
+    assert.equal(prefixedSubject('Hello\r\nBcc: evil@example.com'), '[RGV AI Coalition] Hello Bcc: evil@example.com')
   })
 
-  it('skips mail from hello@ and messages that already carry a loop header', () => {
+  it('skips coalition senders, bounce senders, auto-replies, and loop headers', () => {
     assert.equal(shouldSkipForward({ from: 'RGV AI Coalition <hello@rgvaicoalition.com>' }), true)
+    assert.equal(shouldSkipForward({ from: 'staff@rgvaicoalition.com' }), true)
+    assert.equal(shouldSkipForward({ from: 'MAILER-DAEMON' }), true)
+    assert.equal(shouldSkipForward({ from: '<>' }), true)
+    assert.equal(shouldSkipForward({ from: '' }), true)
+    assert.equal(shouldSkipForward({ from: 'postmaster@example.com' }), true)
+    assert.equal(shouldSkipForward({ from: 'noreply@example.com' }), true)
+    assert.equal(shouldSkipForward({ from: 'no-reply@example.com' }), true)
+    assert.equal(shouldSkipForward({
+      from: 'visitor@example.com',
+      headers: { 'return-path': '<>' },
+    }), true)
+    assert.equal(shouldSkipForward({
+      from: 'visitor@example.com',
+      headers: { 'Auto-Submitted': 'auto-replied' },
+    }), true)
+    assert.equal(shouldSkipForward({
+      from: 'visitor@example.com',
+      headers: { 'Auto-Submitted': 'no' },
+    }), false)
+    assert.equal(shouldSkipForward({
+      from: 'visitor@example.com',
+      headers: { 'X-Autoreply': 'yes' },
+    }), true)
+    assert.equal(shouldSkipForward({
+      from: 'visitor@example.com',
+      headers: { Precedence: 'bulk' },
+    }), true)
     assert.equal(shouldSkipForward({
       from: 'visitor@example.com',
       headers: { 'X-RGVAI-Forwarded': 'inbound-forward' },
@@ -95,6 +154,64 @@ describe('inbound forward helpers', () => {
     assert.equal(payload.headers['X-RGVAI-Forwarded'], 'inbound-forward')
     assert.doesNotMatch(payload.html, /<script>alert\(1\)<\/script>/)
   })
+
+  it('does not set Reply-To to a coalition, from, or destination address', () => {
+    assert.equal(buildForwardPayload({
+      ...sampleEmail,
+      reply_to: ['hello@rgvaicoalition.com'],
+      from: 'hello@rgvaicoalition.com',
+    }).replyTo, undefined)
+    assert.equal(buildForwardPayload({
+      ...sampleEmail,
+      reply_to: ['moises@vistatechsolutions.io'],
+    }).replyTo, undefined)
+  })
+})
+
+describe('raw body reading', () => {
+  it('reads a web Request body without using a parsed object', async () => {
+    const raw = '{"ok":true}'
+    const request = new Request('https://rgvaicoalition.com/api/inbound-forward', {
+      method: 'POST',
+      body: raw,
+    })
+    const result = await readRawBody(request)
+    assert.equal(result.text, raw)
+  })
+
+  it('reads a Vercel-style Node request from the stream and never touches the parsed body getter', async () => {
+    const raw = JSON.stringify(receivedEvent())
+    let bodyReads = 0
+    const req = {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      async *[Symbol.asyncIterator]() {
+        yield Buffer.from(raw)
+      },
+    }
+    Object.defineProperty(req, 'body', {
+      configurable: true,
+      enumerable: true,
+      get() {
+        bodyReads += 1
+        return JSON.parse(raw)
+      },
+    })
+
+    const result = await readRawBody(req)
+    assert.equal(result.text, raw)
+    assert.equal(bodyReads, 0)
+  })
+
+  it('flags a body over the size cap', async () => {
+    const request = new Request('https://rgvaicoalition.com/api/inbound-forward', {
+      method: 'POST',
+      headers: { 'content-length': String(1_000_001) },
+      body: 'x',
+    })
+    const result = await readRawBody(request)
+    assert.equal(result.tooLarge, true)
+  })
 })
 
 describe('POST /api/inbound-forward', () => {
@@ -117,76 +234,123 @@ describe('POST /api/inbound-forward', () => {
   beforeEach(() => {
     process.env.RESEND_API_KEY = 're_test_key'
     process.env.RESEND_WEBHOOK_SECRET = WEBHOOK_SECRET
+    resetInboundForwardCache()
   })
 
-  it('rejects non-POST requests', async () => {
-    const res = mockRes()
-    await handler({ method: 'GET', headers: {}, body: '' }, res)
-    assert.equal(res.statusCode, 405)
-    assert.equal(res.body.error, 'Method not allowed')
+  it('rejects non-POST requests with Allow: POST', async () => {
+    const result = await call(handler, new Request('https://rgvaicoalition.com/api/inbound-forward', { method: 'GET' }))
+    assert.equal(result.status, 405)
+    assert.equal(result.body.error, 'Method not allowed')
+    assert.equal(result.headers.get('Allow'), 'POST')
   })
 
   it('fails closed when the webhook secret is missing', async () => {
     delete process.env.RESEND_WEBHOOK_SECRET
-    const res = mockRes()
-    await handler(signedReq(receivedEvent()), res)
-    assert.equal(res.statusCode, 500)
-    assert.equal(res.body.error, 'Inbound forwarding is not configured')
-    assert.doesNotMatch(JSON.stringify(res.body), /whsec_|re_test/)
+    const result = await call(handler, signedRequest(receivedEvent()))
+    assert.equal(result.status, 500)
+    assert.equal(result.body.error, 'Inbound forwarding is not configured')
+    assert.doesNotMatch(JSON.stringify(result.body), /whsec_|re_test/)
   })
 
   it('fails closed when the API key is missing', async () => {
     delete process.env.RESEND_API_KEY
-    const res = mockRes()
-    await handler(signedReq(receivedEvent()), res)
-    assert.equal(res.statusCode, 500)
-    assert.equal(res.body.error, 'Inbound forwarding is not configured')
+    const result = await call(handler, signedRequest(receivedEvent()))
+    assert.equal(result.status, 500)
+    assert.equal(result.body.error, 'Inbound forwarding is not configured')
   })
 
   it('rejects a request with missing signature headers', async () => {
-    const res = mockRes()
-    await handler({ method: 'POST', body: JSON.stringify(receivedEvent()), headers: {} }, res)
-    assert.equal(res.statusCode, 401)
+    const result = await call(handler, new Request('https://rgvaicoalition.com/api/inbound-forward', {
+      method: 'POST',
+      body: JSON.stringify(receivedEvent()),
+    }))
+    assert.equal(result.status, 401)
   })
 
   it('rejects an invalid signature', async () => {
-    const req = signedReq(receivedEvent())
-    req.headers['svix-signature'] = 'v1,AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
-    const res = mockRes()
-    await handler(req, res)
-    assert.equal(res.statusCode, 401)
+    const request = signedRequest(receivedEvent())
+    const headers = new Headers(request.headers)
+    headers.set('svix-signature', 'v1,AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=')
+    const result = await call(handler, new Request(request, { headers }))
+    assert.equal(result.status, 401)
   })
 
   it('rejects an expired timestamp', async () => {
-    const res = mockRes()
-    await handler(signedReq(receivedEvent(), { timestamp: Math.floor(Date.now() / 1000) - 6 * 60 }), res)
-    assert.equal(res.statusCode, 401)
+    const result = await call(handler, signedRequest(receivedEvent(), {
+      timestamp: Math.floor(Date.now() / 1000) - 6 * 60,
+    }))
+    assert.equal(result.status, 401)
   })
 
-  it('accepts a valid signature', async () => {
-    const sent = []
-    const local = createInboundForwardHandler({
-      getReceivedEmail: async () => ({ data: sampleEmail, error: null }),
-      sendEmail: async payload => {
-        sent.push(payload)
-        return { data: { id: 'sent_1' }, error: null }
+  it('returns 413 when the webhook body exceeds the size limit', async () => {
+    const result = await call(handler, new Request('https://rgvaicoalition.com/api/inbound-forward', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'content-length': '1000001',
+        ...sign('{}'),
+      },
+      body: '{}',
+    }))
+    assert.equal(result.status, 413)
+    assert.equal(result.body.error, 'Payload too large')
+  })
+
+  it('accepts a valid signature from the raw Request body', async () => {
+    const mail = fakeMail()
+    const local = createInboundForwardHandler(mail)
+    const result = await call(local, signedRequest(receivedEvent()))
+    assert.equal(result.status, 200)
+    assert.deepEqual(result.body, { ok: true })
+    assert.equal(mail.sent.length, 1)
+    assert.equal(mail.sent[0].options.idempotencyKey, 'inbound-forward-msg_test')
+  })
+
+  it('verifies a signed webhook even when a Vercel req.body getter returns parsed JSON', async () => {
+    const event = receivedEvent()
+    const raw = JSON.stringify(event)
+    let bodyReads = 0
+    const req = {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        ...sign(raw),
+      },
+      async *[Symbol.asyncIterator]() {
+        yield Buffer.from(raw)
+      },
+    }
+    Object.defineProperty(req, 'body', {
+      configurable: true,
+      enumerable: true,
+      get() {
+        bodyReads += 1
+        return event
       },
     })
-    const res = mockRes()
-    await local(signedReq(receivedEvent()), res)
-    assert.equal(res.statusCode, 200)
-    assert.deepEqual(res.body, { ok: true })
-    assert.equal(sent.length, 1)
+
+    const mail = fakeMail()
+    const local = createInboundForwardHandler(mail)
+    const result = await call(local, req)
+    assert.equal(result.status, 200)
+    assert.deepEqual(result.body, { ok: true })
+    assert.equal(bodyReads, 0)
+    assert.equal(mail.sent.length, 1)
   })
 
   it('ignores events that are not email.received', async () => {
-    const res = mockRes()
-    await handler(signedReq({ type: 'email.delivered', data: { email_id: 'x' } }), res)
-    assert.equal(res.statusCode, 200)
-    assert.deepEqual(res.body, { ok: true, ignored: true })
+    const result = await call(handler, signedRequest({ type: 'email.delivered', data: { email_id: EMAIL_ID } }))
+    assert.equal(result.status, 200)
+    assert.deepEqual(result.body, { ok: true, ignored: true })
   })
 
-  it('does not forward mail sent by hello@', async () => {
+  it('rejects a non-UUID email id', async () => {
+    const result = await call(handler, signedRequest(receivedEvent({ email_id: 'recv_123' })))
+    assert.equal(result.status, 400)
+    assert.equal(result.body.error, 'Invalid email id')
+  })
+
+  it('does not forward mail sent by hello@ or another coalition address', async () => {
     let fetched = 0
     const local = createInboundForwardHandler({
       getReceivedEmail: async () => {
@@ -195,16 +359,46 @@ describe('POST /api/inbound-forward', () => {
       },
       sendEmail: async () => ({ data: { id: 'sent_1' }, error: null }),
     })
-    const res = mockRes()
-    await local(signedReq(receivedEvent({ from: 'hello@rgvaicoalition.com' })), res)
-    assert.equal(res.statusCode, 200)
-    assert.deepEqual(res.body, { ok: true, skipped: true })
+    const hello = await call(local, signedRequest(receivedEvent({
+      email_id: '11111111-7520-42d8-8898-ff6fc54ce618',
+      from: 'hello@rgvaicoalition.com',
+    }), { id: 'msg_hello' }))
+    const staff = await call(local, signedRequest(receivedEvent({
+      email_id: '22222222-7520-42d8-8898-ff6fc54ce618',
+      from: 'staff@rgvaicoalition.com',
+    }), { id: 'msg_staff' }))
+    assert.equal(hello.status, 200)
+    assert.deepEqual(hello.body, { ok: true, skipped: true })
+    assert.equal(staff.status, 200)
+    assert.deepEqual(staff.body, { ok: true, skipped: true })
     assert.equal(fetched, 0)
   })
 
+  it('does not forward bounce or auto-reply messages', async () => {
+    const mail = fakeMail({
+      getReceivedEmail: async () => ({
+        data: {
+          ...sampleEmail,
+          headers: { ...sampleEmail.headers, 'auto-submitted': 'auto-generated' },
+        },
+        error: null,
+      }),
+    })
+    const local = createInboundForwardHandler(mail)
+    const bounce = await call(local, signedRequest(receivedEvent({
+      email_id: '33333333-7520-42d8-8898-ff6fc54ce618',
+      from: 'MAILER-DAEMON',
+    }), { id: 'msg_bounce' }))
+    const auto = await call(local, signedRequest(receivedEvent({
+      email_id: '44444444-7520-42d8-8898-ff6fc54ce618',
+    }), { id: 'msg_auto' }))
+    assert.deepEqual(bounce.body, { ok: true, skipped: true })
+    assert.deepEqual(auto.body, { ok: true, skipped: true })
+    assert.equal(mail.sent.length, 0)
+  })
+
   it('does not forward a message that already has the loop header', async () => {
-    let sent = 0
-    const local = createInboundForwardHandler({
+    const mail = fakeMail({
       getReceivedEmail: async () => ({
         data: {
           ...sampleEmail,
@@ -212,37 +406,66 @@ describe('POST /api/inbound-forward', () => {
         },
         error: null,
       }),
+    })
+    const local = createInboundForwardHandler(mail)
+    const result = await call(local, signedRequest(receivedEvent()))
+    assert.equal(result.status, 200)
+    assert.deepEqual(result.body, { ok: true, skipped: true })
+    assert.equal(mail.sent.length, 0)
+  })
+
+  it('deduplicates Resend retries by svix-id', async () => {
+    const mail = fakeMail()
+    const local = createInboundForwardHandler(mail)
+    const first = await call(local, signedRequest(receivedEvent(), { id: 'msg_retry' }))
+    const second = await call(local, signedRequest(receivedEvent(), { id: 'msg_retry' }))
+    assert.deepEqual(first.body, { ok: true })
+    assert.deepEqual(second.body, { ok: true, duplicate: true })
+    assert.equal(mail.sent.length, 1)
+  })
+
+  it('returns a generic 502 when Resend throws, without leaking the error', async () => {
+    const local = createInboundForwardHandler({
+      getReceivedEmail: async () => {
+        throw new Error('secret-token-should-not-leak')
+      },
+      sendEmail: async () => ({ data: { id: 'sent_1' }, error: null }),
+    })
+    const result = await call(local, signedRequest(receivedEvent(), { id: 'msg_throw' }))
+    assert.equal(result.status, 502)
+    assert.equal(result.body.error, 'Could not read the received email')
+    assert.doesNotMatch(JSON.stringify(result.body), /secret-token-should-not-leak/)
+  })
+
+  it('returns a generic 502 when sending the forward throws', async () => {
+    const local = createInboundForwardHandler({
+      getReceivedEmail: async () => ({ data: sampleEmail, error: null }),
       sendEmail: async () => {
-        sent += 1
-        return { data: { id: 'sent_1' }, error: null }
+        throw new Error('resend-network-secret')
       },
     })
-    const res = mockRes()
-    await local(signedReq(receivedEvent()), res)
-    assert.equal(res.statusCode, 200)
-    assert.deepEqual(res.body, { ok: true, skipped: true })
-    assert.equal(sent, 0)
+    const result = await call(local, signedRequest(receivedEvent({
+      email_id: '55555555-7520-42d8-8898-ff6fc54ce618',
+    }), { id: 'msg_send_throw' }))
+    assert.equal(result.status, 502)
+    assert.equal(result.body.error, 'Could not forward the email')
+    assert.doesNotMatch(JSON.stringify(result.body), /resend-network-secret/)
   })
 
   it('forwards a received message with the original sender as reply-to', async () => {
-    const sent = []
-    const local = createInboundForwardHandler({
+    const mail = fakeMail({
       getReceivedEmail: async emailId => {
-        assert.equal(emailId, 'recv_123')
+        assert.equal(emailId, EMAIL_ID)
         return { data: sampleEmail, error: null }
       },
-      sendEmail: async payload => {
-        sent.push(payload)
-        return { data: { id: 'sent_1' }, error: null }
-      },
     })
-    const res = mockRes()
-    await local(signedReq(receivedEvent()), res)
-    assert.equal(res.statusCode, 200)
-    assert.equal(sent[0].to, 'moises@vistatechsolutions.io')
-    assert.equal(sent[0].replyTo, 'visitor@example.com')
-    assert.equal(sent[0].subject, '[RGV AI Coalition] Workshop question')
-    assert.match(sent[0].text, /From: Visitor <visitor@example.com>/)
-    assert.match(sent[0].html, /Can we book a session\?/)
+    const local = createInboundForwardHandler(mail)
+    const result = await call(local, signedRequest(receivedEvent()))
+    assert.equal(result.status, 200)
+    assert.equal(mail.sent[0].payload.to, 'moises@vistatechsolutions.io')
+    assert.equal(mail.sent[0].payload.replyTo, 'visitor@example.com')
+    assert.equal(mail.sent[0].payload.subject, '[RGV AI Coalition] Workshop question')
+    assert.match(mail.sent[0].payload.text, /From: Visitor <visitor@example.com>/)
+    assert.match(mail.sent[0].payload.html, /Can we book a session\?/)
   })
 })
