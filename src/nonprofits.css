@@ -4,24 +4,19 @@
   max-width: 1160px;
 }
 
-.np-directory {
-  display: flex;
-  flex-direction: column;
-}
-
-.np-directory .np-hero { order: 1; }
-.np-directory .np-crosslink { order: 2; }
-.np-directory .np-banner { order: 3; }
-.np-directory .np-freshness { order: 4; }
-.np-directory .np-toolbar { order: 5; }
-.np-directory .np-status-row { order: 6; }
-.np-directory .np-empty,
-.np-directory .np-grid { order: 7; }
-.np-directory .np-more { order: 8; }
-
 .np-filter-block {
   display: grid;
   gap: 12px;
+}
+
+.np-filters-toggle {
+  display: none;
+}
+
+.np-loading {
+  margin: 24px 0;
+  color: var(--text-secondary);
+  font-weight: 600;
 }
 
 .np-hero {
@@ -112,6 +107,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   color: var(--text-secondary);
   font-size: 0.92rem;
 }
@@ -224,8 +220,8 @@
 }
 
 .np-badge-active {
-  background: rgba(16, 132, 74, 0.12);
-  color: #0f7a45;
+  background: #e5f6ec;
+  color: #064e2c;
 }
 
 .np-badge-review {
@@ -354,9 +350,11 @@
 }
 
 .np-exit {
+  min-height: 44px;
+  min-width: 44px;
   border: none;
   border-radius: 10px;
-  padding: 10px 14px;
+  padding: 10px 16px;
   background: #1d1d1f;
   color: #fff;
   font: inherit;
@@ -393,11 +391,6 @@
 }
 
 @media (max-width: 640px) {
-  .np-directory .dl-main,
-  .np-main.np-directory {
-    padding-top: 24px;
-  }
-
   .np-hero {
     margin-bottom: 12px;
   }
@@ -411,29 +404,27 @@
     display: none;
   }
 
-  .np-directory .np-hero { order: 1; }
-  .np-directory .np-toolbar { order: 2; }
-  .np-directory .np-banner { order: 3; }
-  .np-directory .np-status-row { order: 4; }
-  .np-directory .np-empty,
-  .np-directory .np-grid { order: 5; }
-  .np-directory .np-more { order: 6; }
-  .np-directory .np-filter-block { order: 7; }
-  .np-directory .np-crosslink { order: 8; }
-  .np-directory .np-freshness { order: 9; }
-
-  .np-toolbar {
-    display: contents;
-  }
-
-  .np-search,
-  .np-toolbar .afh-sr-only {
-    order: 2;
+  .np-filters-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
   }
 
   .np-filter-block {
-    order: 7;
-    margin: 8px 0 18px;
+    display: none;
+  }
+
+  .np-filter-block.is-open {
+    display: grid;
   }
 
   .np-banner {

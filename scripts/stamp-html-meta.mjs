@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { OG_IMAGE, OG_IMAGE_ALT, PAGES, SITE_ORIGIN } from '../src/data/pageMeta.js'
 import organizations from '../src/data/hidalgoNonprofits.json' with { type: 'json' }
+import { includeProfileInSitemap, profileRobots } from '../src/data/nonprofits.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
@@ -83,7 +84,8 @@ const profilePages = organizations.map(org => ({
   path: `/nonprofits/${org.slug}`,
   title: `${org.name} — Hidalgo County Nonprofit Directory`,
   description: `${org.name} in ${org.city}, Hidalgo County. ${org.category}. Texas SOS and IRS status checked ${org.statusCheckedDate || '2026-12-15'}.`,
-  sitemap: true,
+  robots: profileRobots(org),
+  sitemap: includeProfileInSitemap(org),
 }))
 
 for (const page of profilePages) {
@@ -93,7 +95,7 @@ for (const page of profilePages) {
   writeFileSync(file, html)
 }
 
-const sitemapPages = [...PAGES.filter(page => page.sitemap), ...profilePages]
+const sitemapPages = [...PAGES.filter(page => page.sitemap), ...profilePages.filter(page => page.sitemap)]
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitemapPages.map(page => `  <url><loc>${SITE_ORIGIN}${page.path === '/' ? '/' : page.path}</loc></url>`).join('\n')}

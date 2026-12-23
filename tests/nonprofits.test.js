@@ -15,6 +15,8 @@ import {
   isVerifiedListing,
   mailtoHref,
   needsStatusReview,
+  includeProfileInSitemap,
+  profileRobots,
   safeHttpUrl,
   statusBadge,
   telHref,
@@ -118,6 +120,19 @@ describe('IRS exemption currently revoked', () => {
     assert.equal(revoked.every(org => isVerifiedListing(org) === false), true)
     assert.equal(revoked.every(org => statusBadge(org).tone !== 'active'), true)
   })
+
+  it('keeps revoked profiles reachable but out of search indexing and the sitemap', () => {
+    const revoked = organizations.filter(org => org.irsExemptionCurrentlyRevoked === true)
+    assert.equal(revoked.length, 12)
+    for (const org of revoked) {
+      assert.equal(profileRobots(org), 'noindex, follow')
+      assert.equal(includeProfileInSitemap(org), false)
+      assert.equal(isNonprofitProfilePath(`/nonprofits/${org.slug}`), true)
+    }
+    const verified = organizations.find(org => org.defaultLaunchVisible && !org.irsExemptionCurrentlyRevoked)
+    assert.equal(profileRobots(verified), '')
+    assert.equal(includeProfileInSitemap(verified), true)
+  })
 })
 
 describe('local community listings in the default view', () => {
@@ -135,6 +150,7 @@ describe('local community listings in the default view', () => {
     }
     const lupe = filterOrganizations(organizations, { ...EMPTY_FILTERS, query: 'LUPE' })
     assert.equal(lupe.some(org => org.name === 'LA UNION DEL PUEBLO ENTERO'), true)
+    assert.equal(lupe.some(org => /guadalupe/i.test(org.name)), false)
     assert.equal(organizations.some(org => /hispanic women.?s network/i.test(org.name) || /hwnt/i.test(org.name)), false)
   })
 })

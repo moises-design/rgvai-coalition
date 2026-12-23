@@ -15,6 +15,7 @@ import {
   hasActiveFilters,
   profilePath,
   searchFromFilters,
+  searchRank,
   statusBadge,
   typeOptions,
 } from '../data/nonprofits'
@@ -37,11 +38,15 @@ export default function NonprofitsPage() {
   const [params, setParams] = useSearchParams()
   const filters = useMemo(() => filtersFromSearch(params.toString()), [params])
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  const [filtersOpen, setFiltersOpen] = useState(false)
 
   usePageMeta(metaFor('/nonprofits'))
 
   const results = useMemo(
-    () => filterOrganizations(organizations, filters).sort((a, b) => a.name.localeCompare(b.name)),
+    () => filterOrganizations(organizations, filters).sort((a, b) => {
+      const rank = searchRank(a, filters.query) - searchRank(b, filters.query)
+      return rank !== 0 ? rank : a.name.localeCompare(b.name)
+    }),
     [filters],
   )
   const categories = useMemo(() => categoryOptions(organizations, filters), [filters])
@@ -75,7 +80,7 @@ export default function NonprofitsPage() {
     <div className="page">
       <SiteHeader />
 
-      <main className="dl-main np-main np-directory">
+      <main className="dl-main np-main">
         <section className="dl-hero np-hero">
           <div className="event-badge">Hidalgo County</div>
           <h1 className="dl-hero-title">Nonprofit Directory</h1>
@@ -110,7 +115,17 @@ export default function NonprofitsPage() {
             onChange={event => update({ query: event.target.value })}
           />
 
-          <div className="np-filter-block">
+          <button
+            type="button"
+            className="np-filters-toggle"
+            aria-expanded={filtersOpen}
+            aria-controls="np-filter-block"
+            onClick={() => setFiltersOpen(open => !open)}
+          >
+            {filtersOpen ? 'Hide filters' : 'Filters'}
+          </button>
+
+          <div id="np-filter-block" className={`np-filter-block${filtersOpen ? ' is-open' : ''}`}>
             <div className="np-filters">
             <label>
               <span className="afh-sr-only">Category</span>

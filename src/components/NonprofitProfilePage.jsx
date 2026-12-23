@@ -13,6 +13,7 @@ import {
   mailtoHref,
   needsStatusReview,
   profilePath,
+  profileRobots,
   safeHttpUrl,
   searchFromFilters,
   filtersFromSearch,
@@ -48,6 +49,7 @@ export default function NonprofitProfilePage() {
     description: `${org.name} in ${org.city}, Hidalgo County. Category: ${formatCategory(org.category)}. Texas status checked ${org.statusCheckedDate || '2026-12-15'}.`,
     ogTitle: org.name,
     path: profilePath(org),
+    robots: profileRobots(org),
   } : {
     title: 'Page not found — RGV AI Coalition',
     description: 'That page is not on the RGV AI Coalition site.',
@@ -134,6 +136,13 @@ export default function NonprofitProfilePage() {
             <ActionLink href={donate} external>Donate</ActionLink>
           </div>
         )}
+
+        <aside className="np-banner" aria-label="Texas 211">
+          <strong>Not sure where to start?</strong>
+          <span>Call 211 for free local help in English or Español.</span>
+          <a href="tel:211">Dial 2-1-1</a>
+          <a href="https://www.211texas.org/" target="_blank" rel="noopener noreferrer">211 Texas</a>
+        </aside>
 
         <dl className="np-facts">
           <div className="np-fact">

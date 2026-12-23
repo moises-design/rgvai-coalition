@@ -20,6 +20,7 @@ import LearnPage from './components/LearnPage'
 import ShowcasePage from './components/ShowcasePage'
 import SupportPage from './components/SupportPage'
 import HashScroll from './components/HashScroll'
+import DirectoryLoading from './components/DirectoryLoading'
 import './App.css'
 import './theme.css'
 import './home.css'
@@ -58,8 +59,8 @@ export default function App() {
         <Route path="/unsubscribe" element={<UnsubscribePage />} />
         <Route path="/ai-for-small-business" element={<AiForSmallBusinessPage />} />
         <Route path="/ai-for-nonprofits" element={<AiForNonprofitsPage />} />
-        <Route path="/nonprofits" element={<Suspense fallback={null}><NonprofitsPage /></Suspense>} />
-        <Route path="/nonprofits/:slug" element={<Suspense fallback={null}><NonprofitProfilePage /></Suspense>} />
+        <Route path="/nonprofits" element={<Suspense fallback={<DirectoryLoading />}><NonprofitsPage /></Suspense>} />
+        <Route path="/nonprofits/:slug" element={<Suspense fallback={<DirectoryLoading />}><NonprofitProfilePage /></Suspense>} />
         <Route path="/learn" element={<LearnPage />} />
         <Route path="/showcase" element={<ShowcasePage />} />
         <Route path="/support" element={<SupportPage />} />

@@ -66,12 +66,44 @@ const SEARCH_ALIASES = {
   'LA UNION DEL PUEBLO ENTERO': ['LUPE', 'La Union del Pueblo Entero'],
 }
 
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function fieldMatches(value, needle) {
+  const text = String(value || '').toLowerCase()
+  if (!text) return false
+  // Short acronyms such as LUPE should match whole words, not GUADALUPE.
+  if (needle.length <= 4 && !/^\d+$/.test(needle)) {
+    return new RegExp(`(?:^|[^a-z0-9])${escapeRegExp(needle)}(?:$|[^a-z0-9])`).test(text)
+  }
+  return text.includes(needle)
+}
+
 export function matchesQuery(org, query) {
   const needle = String(query || '').trim().toLowerCase()
   if (!needle) return true
   const aliases = SEARCH_ALIASES[org.name] || []
   return [org.name, org.city, org.zip, org.category, ...aliases]
-    .some(value => String(value || '').toLowerCase().includes(needle))
+    .some(value => fieldMatches(value, needle))
+}
+
+export function searchRank(org, query) {
+  const needle = String(query || '').trim().toLowerCase()
+  if (!needle) return 0
+  const aliases = (SEARCH_ALIASES[org.name] || []).map(value => value.toLowerCase())
+  if (aliases.some(alias => alias === needle || fieldMatches(alias, needle))) return 0
+  if (String(org.name || '').toLowerCase() === needle) return 1
+  if (fieldMatches(org.name, needle)) return 2
+  return 3
+}
+
+export function profileRobots(org) {
+  return needsStatusReview(org) ? 'noindex, follow' : ''
+}
+
+export function includeProfileInSitemap(org) {
+  return !needsStatusReview(org)
 }
 
 export function filterOrganizations(organizations, filters = EMPTY_FILTERS) {
