@@ -276,6 +276,12 @@ export default function WorkshopDeckPage({ workshop, fill }) {
             <div className="event-badge">{workshop.badge}</div>
             <h1 className="dl-hero-title afh-hero-title">{workshop.title}</h1>
             <p className="dl-hero-subtitle afh-hero-subtitle">{workshop.subtitle}</p>
+            {workshop.directoryLink && (
+              <p className="afh-hero-subtitle">
+                Looking for a local organization instead?{' '}
+                <Link to={workshop.directoryLink.to}>{workshop.directoryLink.label}</Link>
+              </p>
+            )}
           </section>
 
           <section className="afh-viewer" id="slides" aria-label="Workshop slides">

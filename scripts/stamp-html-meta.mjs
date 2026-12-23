@@ -2,6 +2,8 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { OG_IMAGE, OG_IMAGE_ALT, PAGES, SITE_ORIGIN } from '../src/data/pageMeta.js'
+import organizations from '../src/data/hidalgoNonprofits.json' with { type: 'json' }
+import { includeProfileInSitemap, profileRobots } from '../src/data/nonprofits.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
@@ -10,11 +12,15 @@ const template = readFileSync(templatePath, 'utf8')
 
 const app = readFileSync(join(root, 'src/App.jsx'), 'utf8')
 const routes = [...app.matchAll(/<Route\s+path="([^"]+)"/g)].map(match => match[1]).filter(path => path !== '*')
+const staticRoutes = routes.filter(path => !path.includes(':'))
 const metaPaths = new Set(PAGES.map(page => page.path))
-const missing = routes.filter(path => !metaPaths.has(path))
-const extra = [...metaPaths].filter(path => !routes.includes(path))
+const missing = staticRoutes.filter(path => !metaPaths.has(path))
+const extra = [...metaPaths].filter(path => !staticRoutes.includes(path))
 if (missing.length || extra.length) {
   throw new Error(`pageMeta.js is out of sync with App.jsx routes. Missing: ${missing.join(', ') || 'none'}. Extra: ${extra.join(', ') || 'none'}.`)
+}
+if (!routes.includes('/nonprofits/:slug')) {
+  throw new Error('App.jsx is missing the /nonprofits/:slug profile route.')
 }
 
 function escapeAttr(value) {
@@ -74,12 +80,28 @@ for (const page of PAGES) {
   writeFileSync(file, html)
 }
 
+const profilePages = organizations.map(org => ({
+  path: `/nonprofits/${org.slug}`,
+  title: `${org.name} — Hidalgo County Nonprofit Directory`,
+  description: `${org.name} in ${org.city}, Hidalgo County. ${org.category}. Texas SOS and IRS status checked ${org.statusCheckedDate || '2026-12-15'}.`,
+  robots: profileRobots(org),
+  sitemap: includeProfileInSitemap(org),
+}))
+
+for (const page of profilePages) {
+  const html = stamp(page)
+  const file = join(dist, page.path.slice(1), 'index.html')
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, html)
+}
+
+const sitemapPages = [...PAGES.filter(page => page.sitemap), ...profilePages.filter(page => page.sitemap)]
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${PAGES.filter(page => page.sitemap).map(page => `  <url><loc>${SITE_ORIGIN}${page.path === '/' ? '/' : page.path}</loc></url>`).join('\n')}
+${sitemapPages.map(page => `  <url><loc>${SITE_ORIGIN}${page.path === '/' ? '/' : page.path}</loc></url>`).join('\n')}
 </urlset>
 `
 writeFileSync(join(dist, 'sitemap.xml'), sitemap)
 writeFileSync(join(root, 'public', 'sitemap.xml'), sitemap)
 
-console.log(`stamped ${PAGES.length} routes and sitemap.xml`)
+console.log(`stamped ${PAGES.length} routes, ${profilePages.length} nonprofit profiles and sitemap.xml`)

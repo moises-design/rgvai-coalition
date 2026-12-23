@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import usePageMeta from './hooks/usePageMeta'
 import { metaFor } from './data/pageMeta'
@@ -20,6 +20,7 @@ import LearnPage from './components/LearnPage'
 import ShowcasePage from './components/ShowcasePage'
 import SupportPage from './components/SupportPage'
 import HashScroll from './components/HashScroll'
+import DirectoryLoading from './components/DirectoryLoading'
 import './App.css'
 import './theme.css'
 import './home.css'
@@ -32,6 +33,9 @@ function AdminRoute() {
   if (!token) return <AdminLogin onLogin={setToken} />
   return <AdminDashboard token={token} />
 }
+
+const NonprofitsPage = lazy(() => import('./components/NonprofitsPage'))
+const NonprofitProfilePage = lazy(() => import('./components/NonprofitProfilePage'))
 
 function SuperAdminRoute() {
   usePageMeta(metaFor('/superadmin'))
@@ -55,6 +59,8 @@ export default function App() {
         <Route path="/unsubscribe" element={<UnsubscribePage />} />
         <Route path="/ai-for-small-business" element={<AiForSmallBusinessPage />} />
         <Route path="/ai-for-nonprofits" element={<AiForNonprofitsPage />} />
+        <Route path="/nonprofits" element={<Suspense fallback={<DirectoryLoading />}><NonprofitsPage /></Suspense>} />
+        <Route path="/nonprofits/:slug" element={<Suspense fallback={<DirectoryLoading />}><NonprofitProfilePage /></Suspense>} />
         <Route path="/learn" element={<LearnPage />} />
         <Route path="/showcase" element={<ShowcasePage />} />
         <Route path="/support" element={<SupportPage />} />

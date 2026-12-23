@@ -13,6 +13,8 @@ export default function SiteFooter() {
           <Link to="/" className="footer-nav-link">Home</Link>
           <Link to="/#about" className="footer-nav-link">About</Link>
           <Link to="/workshops" className="footer-nav-link">Workshops</Link>
+          <Link to="/nonprofits" className="footer-nav-link">Nonprofits</Link>
+          <Link to="/ai-for-nonprofits" className="footer-nav-link">AI for Nonprofits</Link>
           <Link to="/learn" className="footer-nav-link">Learn or teach</Link>
           <Link to="/showcase" className="footer-nav-link">Showcase</Link>
           <Link to="/digital-literacy" className="footer-nav-link">Digital Literacy</Link>

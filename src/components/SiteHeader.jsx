@@ -4,9 +4,15 @@ import { Link, useLocation } from 'react-router-dom'
 const NAV_LINKS = [
   { to: '/', label: 'Home' },
   { to: '/workshops', label: 'Workshops' },
+  { to: '/nonprofits', label: 'Nonprofits' },
   { to: '/digital-literacy', label: 'Digital Literacy' },
   { to: '/ai-for-healthcare', label: 'AI for Healthcare' },
 ]
+
+function isActivePath(pathname, to) {
+  if (to === '/') return pathname === '/'
+  return pathname === to || pathname.startsWith(`${to}/`)
+}
 
 export default function SiteHeader() {
   const { pathname } = useLocation()
@@ -34,8 +40,8 @@ export default function SiteHeader() {
           <Link
             key={to}
             to={to}
-            className={`site-nav-link${pathname === to ? ' active' : ''}`}
-            aria-current={pathname === to ? 'page' : undefined}
+            className={`site-nav-link${isActivePath(pathname, to) ? ' active' : ''}`}
+            aria-current={isActivePath(pathname, to) ? 'page' : undefined}
             onClick={() => setOpen(false)}
           >
             {label}
