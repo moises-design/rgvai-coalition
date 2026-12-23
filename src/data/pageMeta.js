@@ -41,6 +41,12 @@ export const PAGES = [
     sitemap: true,
   },
   {
+    path: '/nonprofits',
+    title: 'Hidalgo County Nonprofit Directory — RGV AI Coalition',
+    description: 'Search active Texas nonprofits in Hidalgo County by name, city, ZIP or category. Open a listing for contact details, Texas SOS status and IRS information.',
+    sitemap: true,
+  },
+  {
     path: '/digital-literacy',
     title: 'Digital Literacy & AI Access — RGV AI Coalition',
     description: 'RGV AI Coalition helps Rio Grande Valley residents, nonprofits, small businesses, educators, and local leaders build digital and AI skills through workshops, training, and community partnerships.',

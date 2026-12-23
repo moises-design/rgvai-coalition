@@ -193,6 +193,10 @@ export default function HomePage() {
 
           <WorkshopProof title="Workshops" />
 
+          <p className="lt-more" data-reveal>
+            Looking for a local organization? <Link to="/nonprofits">Browse the Hidalgo County Nonprofit Directory</Link>.
+          </p>
+
           <ul className="audience-list" aria-label="Who our programs are for" data-reveal>
             {AUDIENCES.map(name => (
               <li key={name} className="audience">{name}</li>
