@@ -17,6 +17,10 @@ export const NONPROFITS = {
   title: 'AI for Nonprofits',
   subtitle: 'Follow along with the slides. When we say laptops out, every prompt is here with a Copy button.',
   pdf: `${BASE}/ai-for-nonprofits-deck.pdf`,
+  directoryLink: {
+    to: '/nonprofits',
+    label: 'Browse the Hidalgo County Nonprofit Directory',
+  },
 
   slides: [
     { title: 'AI for Nonprofits' },

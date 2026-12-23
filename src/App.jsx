@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import usePageMeta from './hooks/usePageMeta'
 import { metaFor } from './data/pageMeta'
@@ -33,6 +33,9 @@ function AdminRoute() {
   return <AdminDashboard token={token} />
 }
 
+const NonprofitsPage = lazy(() => import('./components/NonprofitsPage'))
+const NonprofitProfilePage = lazy(() => import('./components/NonprofitProfilePage'))
+
 function SuperAdminRoute() {
   usePageMeta(metaFor('/superadmin'))
   const stored = sessionStorage.getItem('superadmin_token')
@@ -55,6 +58,8 @@ export default function App() {
         <Route path="/unsubscribe" element={<UnsubscribePage />} />
         <Route path="/ai-for-small-business" element={<AiForSmallBusinessPage />} />
         <Route path="/ai-for-nonprofits" element={<AiForNonprofitsPage />} />
+        <Route path="/nonprofits" element={<Suspense fallback={null}><NonprofitsPage /></Suspense>} />
+        <Route path="/nonprofits/:slug" element={<Suspense fallback={null}><NonprofitProfilePage /></Suspense>} />
         <Route path="/learn" element={<LearnPage />} />
         <Route path="/showcase" element={<ShowcasePage />} />
         <Route path="/support" element={<SupportPage />} />

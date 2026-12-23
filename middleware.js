@@ -1,6 +1,13 @@
 import { KNOWN_PATHS } from './src/data/pageMeta.js'
+import { NONPROFIT_SLUGS } from './src/data/nonprofitSlugs.js'
 
 const known = new Set(KNOWN_PATHS)
+const nonprofitSlugs = new Set(NONPROFIT_SLUGS)
+
+export function isNonprofitProfilePath(pathname) {
+  const match = /^\/nonprofits\/([^/]+)$/.exec(pathname)
+  return Boolean(match && nonprofitSlugs.has(match[1]))
+}
 
 // Real files under these prefixes, plus the named files at the site root.
 // Anything else with a dot (for example /wp-login.php or /foo.pdf) is not a page.
@@ -60,7 +67,7 @@ export default function middleware(request) {
   }
 
   const path = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname
-  if (known.has(path)) {
+  if (known.has(path) || isNonprofitProfilePath(path)) {
     if (path !== pathname) {
       url.pathname = path
       return Response.redirect(url, 308)
