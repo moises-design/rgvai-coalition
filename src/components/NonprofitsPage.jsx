@@ -75,7 +75,7 @@ export default function NonprofitsPage() {
     <div className="page">
       <SiteHeader />
 
-      <main className="dl-main np-main">
+      <main className="dl-main np-main np-directory">
         <section className="dl-hero np-hero">
           <div className="event-badge">Hidalgo County</div>
           <h1 className="dl-hero-title">Nonprofit Directory</h1>
@@ -110,7 +110,8 @@ export default function NonprofitsPage() {
             onChange={event => update({ query: event.target.value })}
           />
 
-          <div className="np-filters">
+          <div className="np-filter-block">
+            <div className="np-filters">
             <label>
               <span className="afh-sr-only">Category</span>
               <select className="np-select" value={filters.category} onChange={event => update({ category: event.target.value })}>
@@ -138,9 +139,9 @@ export default function NonprofitsPage() {
                 ))}
               </select>
             </label>
-          </div>
+            </div>
 
-          <div className="np-toggles">
+            <div className="np-toggles">
             <label className="np-toggle">
               <input
                 type="checkbox"
@@ -173,6 +174,7 @@ export default function NonprofitsPage() {
               />
               Include listings whose status needs review
             </label>
+            </div>
           </div>
         </form>
 
