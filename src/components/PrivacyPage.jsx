@@ -4,7 +4,7 @@ import SiteHeader from './SiteHeader'
 import SiteFooter from './SiteFooter'
 
 const CONTACT_EMAIL = 'hello@rgvaicoalition.com'
-const LAST_UPDATED = 'November 20, 2026'
+const LAST_UPDATED = 'December 23, 2026'
 
 // Keep this page in step with the code. When a form, vendor or tracking tool
 // is added or changed, update the matching section here in the same PR.
@@ -49,12 +49,17 @@ const COLLECTED = [
     what: 'Like every website, our hosting provider receives the technical details your browser sends with each request, such as your IP address and browser type.',
     why: 'To deliver the pages and keep the site running.',
   },
+  {
+    title: 'Emailing the coalition',
+    what: 'If you write to hello@rgvaicoalition.com or another address at rgvaicoalition.com, we receive the message you sent, including your email address, the subject, and the contents of the email.',
+    why: 'To read your message and reply. Incoming mail is forwarded to the coalition inbox.',
+  },
 ]
 
 const SERVICES = [
   { name: 'Supabase', role: 'stores sign-ups, member records, review requests, “Learn or teach” answers and showcase entries, and handles member sign-in.' },
   { name: 'Vercel', role: 'hosts the website.' },
-  { name: 'Resend', role: 'sends our emails, such as sign-in links, event reminders and review request notices.' },
+  { name: 'Resend', role: 'sends our emails, such as sign-in links, event reminders and review request notices, and receives mail sent to rgvaicoalition.com so it can be forwarded to the coalition inbox.' },
   { name: 'Google Fonts', role: 'supplies the fonts on our pages, so Google receives your IP address when the fonts load.' },
 ]
 
@@ -87,7 +92,7 @@ export default function PrivacyPage() {
 
         <section className="dl-section">
           <h2 className="dl-section-title">What we collect and why</h2>
-          <p className="dl-section-lead">We only collect what you give us through the forms on this site.</p>
+          <p className="dl-section-lead">We collect what you give us through the forms on this site, and the emails you send to our coalition addresses.</p>
           <div className="privacy-list">
             {COLLECTED.map(item => (
               <article key={item.title} className="dl-info-card">
